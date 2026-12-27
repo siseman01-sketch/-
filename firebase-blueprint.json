@@ -1,0 +1,431 @@
+{
+  "entities": {
+    "AdminMember": {
+      "title": "Admin Member",
+      "description": "Trusted administrator membership marker keyed by Firebase UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "label": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "UserAccount": {
+      "title": "User Account",
+      "description": "Registered account profile with private contact details and assigned role.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 0, "maxLength": 30 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "role": { "type": "string", "enum": ["employer", "worker", "admin"] },
+        "location": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "suspended": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "fullName", "email", "role", "createdAt", "updatedAt"]
+    },
+    "EmployerProfile": {
+      "title": "Employer Profile",
+      "description": "Private employer household details linked to a user account.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 0, "maxLength": 30 },
+        "city": { "type": "string", "minLength": 0, "maxLength": 80 },
+        "subCity": { "type": "string", "minLength": 0, "maxLength": 80 },
+        "householdSize": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "preferredModel": { "type": "string", "enum": ["maraki_managed", "independent", "either"] },
+        "notes": { "type": "string", "minLength": 0, "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "preferredModel", "createdAt", "updatedAt"]
+    },
+    "WorkerProfilePrivate": {
+      "title": "Private Worker Profile",
+      "description": "Full worker profile submission kept private until reviewed and approved by administrators.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "photoUrl": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "phone": { "type": "string", "minLength": 7, "maxLength": 30 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "subCity": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "profession": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "serviceGroup": { "type": "string", "enum": ["domestic", "security"] },
+        "skills": { "type": "array" },
+        "experienceYears": { "type": "number" },
+        "languages": { "type": "array" },
+        "availability": { "type": "string", "enum": ["full_time", "part_time", "live_in", "shift_based"] },
+        "expectedSalary": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "expectedSalaryMin": { "type": "number" },
+        "expectedSalaryMax": { "type": "number" },
+        "bio": { "type": "string", "minLength": 10, "maxLength": 1000 },
+        "employmentType": { "type": "string", "enum": ["maraki_managed", "independent"] },
+        "approvalStatus": { "type": "string", "enum": ["pending", "approved", "rejected", "suspended"] },
+        "verificationStatus": { "type": "string", "enum": ["unverified", "pending_review", "verified"] },
+        "adminNotes": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "fullName", "phone", "city", "subCity", "profession", "serviceGroup",
+        "skills", "experienceYears", "languages", "availability", "expectedSalary",
+        "bio", "employmentType", "approvalStatus", "verificationStatus", "createdAt", "updatedAt"
+      ]
+    },
+    "WorkerAvailability": {
+      "title": "Worker Availability",
+      "description": "Worker schedule availability maintained by the worker or administrator.",
+      "type": "object",
+      "properties": {
+        "workerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "status": { "type": "string", "enum": ["available", "limited", "unavailable"] },
+        "days": { "type": "array" },
+        "shiftWindow": { "type": "string", "minLength": 0, "maxLength": 80 },
+        "preferredStartDate": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workerId", "userId", "status", "days", "updatedAt"]
+    },
+    "PublicWorker": {
+      "title": "Public Worker Listing",
+      "description": "Sanitized approved worker directory listing containing zero private contact information.",
+      "type": "object",
+      "properties": {
+        "sourceProfileId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "displayName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "photoUrl": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "subCity": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "profession": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "serviceGroup": { "type": "string", "enum": ["domestic", "security"] },
+        "skills": { "type": "array" },
+        "experienceYears": { "type": "number" },
+        "languages": { "type": "array" },
+        "availability": { "type": "string", "enum": ["full_time", "part_time", "live_in", "shift_based"] },
+        "expectedSalary": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "expectedSalaryMin": { "type": "number" },
+        "expectedSalaryMax": { "type": "number" },
+        "gender": { "type": "string", "enum": ["female", "male", "unspecified"] },
+        "bio": { "type": "string", "minLength": 10, "maxLength": 1000 },
+        "employmentType": { "type": "string", "enum": ["maraki_managed", "independent"] },
+        "verificationStatus": { "type": "string", "enum": ["unverified", "pending_review", "verified"] },
+        "isDemo": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "sourceProfileId", "displayName", "city", "subCity", "profession", "serviceGroup",
+        "skills", "experienceYears", "languages", "availability", "expectedSalary",
+        "bio", "employmentType", "verificationStatus", "isDemo", "updatedAt"
+      ]
+    },
+    "WorkerFavorite": {
+      "title": "Worker Favorite",
+      "description": "Employer-saved worker profile reference.",
+      "type": "object",
+      "properties": {
+        "employerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "workerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "workerDisplayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "profession": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "city": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "employmentType": { "type": "string", "enum": ["maraki_managed", "independent"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["employerUid", "workerId", "workerDisplayName", "profession", "city", "employmentType", "createdAt"]
+    },
+    "HiringRequest": {
+      "title": "Hiring Request",
+      "description": "Private hiring request connecting an employer with a worker role or specific worker.",
+      "type": "object",
+      "properties": {
+        "employerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "employerName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "workerId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "workerOwnerUid": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "workerDisplayName": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "serviceCategory": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "workerType": { "type": "string", "enum": ["maraki_managed", "independent"] },
+        "workLocation": { "type": "string", "minLength": 2, "maxLength": 150 },
+        "jobDescription": { "type": "string", "minLength": 10, "maxLength": 1500 },
+        "startDate": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "salaryRange": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "workSchedule": { "type": "string", "enum": ["full_time", "part_time", "live_in", "shift_based"] },
+        "accommodation": { "type": "string", "minLength": 0, "maxLength": 200 },
+        "additionalRequirements": { "type": "string", "minLength": 0, "maxLength": 600 },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "under_review", "approved", "matched", "interview_scheduled", "accepted", "rejected", "cancelled", "completed"]
+        },
+        "matchSummary": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "adminNotes": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "employerUid", "employerName", "serviceCategory", "workerType", "workLocation",
+        "jobDescription", "salaryRange", "workSchedule", "status", "createdAt", "updatedAt"
+      ]
+    },
+    "InterviewSchedule": {
+      "title": "Interview Schedule",
+      "description": "Private interview scheduling record visible only to participants and admins.",
+      "type": "object",
+      "properties": {
+        "hiringRequestId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "employerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "employerName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "workerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "workerOwnerUid": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "workerName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "scheduledDate": { "type": "string", "minLength": 4, "maxLength": 30 },
+        "scheduledTime": { "type": "string", "minLength": 3, "maxLength": 20 },
+        "method": { "type": "string", "enum": ["in_person", "online"] },
+        "locationOrLink": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "notes": { "type": "string", "minLength": 0, "maxLength": 600 },
+        "status": { "type": "string", "enum": ["requested", "confirmed", "declined", "reschedule_requested", "completed", "cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "employerUid", "employerName", "workerId", "workerName", "scheduledDate",
+        "scheduledTime", "method", "status", "createdAt", "updatedAt"
+      ]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Private 1-to-1 messaging thread between authorized participants.",
+      "type": "object",
+      "properties": {
+        "participants": { "type": "array" },
+        "employerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "employerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "workerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "workerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "subject": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "lastMessagePreview": { "type": "string", "minLength": 0, "maxLength": 240 },
+        "lastSenderUid": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "unreadForUid": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["participants", "employerUid", "employerName", "workerUid", "workerName", "subject", "createdAt", "updatedAt"]
+    },
+    "ConversationMessage": {
+      "title": "Conversation Message",
+      "description": "Individual message inside a private conversation.",
+      "type": "object",
+      "properties": {
+        "senderUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "senderName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "body": { "type": "string", "minLength": 1, "maxLength": 1500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderUid", "senderName", "body", "createdAt"]
+    },
+    "NotificationItem": {
+      "title": "Notification",
+      "description": "Private user notification for requests, interviews, messages, and approvals.",
+      "type": "object",
+      "properties": {
+        "recipientUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "titleEn": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "titleAm": { "type": "string", "minLength": 2, "maxLength": 150 },
+        "bodyEn": { "type": "string", "minLength": 2, "maxLength": 400 },
+        "bodyAm": { "type": "string", "minLength": 2, "maxLength": 500 },
+        "kind": { "type": "string", "enum": ["hiring_request", "interview", "message", "profile_approval", "payment", "contract", "training", "review", "replacement", "security", "system"] },
+        "linkRoute": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "isRead": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientUid", "titleEn", "titleAm", "bodyEn", "bodyAm", "kind", "linkRoute", "isRead", "createdAt"]
+    },
+    "ProfileReport": {
+      "title": "Profile Report",
+      "description": "Admin-reviewed complaint or reported worker profile.",
+      "type": "object",
+      "properties": {
+        "reporterUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "workerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "workerDisplayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "reason": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "details": { "type": "string", "minLength": 10, "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["open", "reviewing", "resolved", "dismissed"] },
+        "adminNotes": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterUid", "workerId", "workerDisplayName", "reason", "details", "status", "createdAt", "updatedAt"]
+    },
+    "MatchingResult": {
+      "title": "Matching Result",
+      "description": "Saved rule-based worker matching run.",
+      "type": "object",
+      "properties": {
+        "employerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "category": { "type": "string", "minLength": 0, "maxLength": 100 },
+        "city": { "type": "string", "minLength": 0, "maxLength": 80 },
+        "matchedCount": { "type": "number" },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["employerUid", "matchedCount", "summary", "createdAt"]
+    },
+    "JobApplication": {
+      "title": "Job Application",
+      "description": "Candidate job application kept strictly private between applicant and administrators.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 7, "maxLength": 30 },
+        "email": { "type": "string", "minLength": 0, "maxLength": 200 },
+        "address": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "desiredCategory": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "experience": { "type": "string", "minLength": 2, "maxLength": 600 },
+        "skills": { "type": "string", "minLength": 2, "maxLength": 400 },
+        "education": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "languages": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "availability": { "type": "string", "enum": ["full_time", "part_time", "live_in", "shift_based"] },
+        "cvFileId": { "type": "string", "minLength": 0, "maxLength": 200 },
+        "cvFileName": { "type": "string", "minLength": 0, "maxLength": 180 },
+        "photoFileId": { "type": "string", "minLength": 0, "maxLength": 200 },
+        "photoFileName": { "type": "string", "minLength": 0, "maxLength": 180 },
+        "status": { "type": "string", "enum": ["pending", "reviewing", "shortlisted", "hired", "rejected"] },
+        "adminNotes": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "fullName", "phone", "address", "desiredCategory", "experience", "skills", "education", "languages", "availability", "status", "createdAt", "updatedAt"]
+    },
+    "ServiceCategory": {
+      "title": "Service Category",
+      "description": "Domestic or residential security service category.",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "minLength": 2, "maxLength": 80, "pattern": "^[a-z0-9\\-]+$" },
+        "group": { "type": "string", "enum": ["domestic", "security"] },
+        "titleEn": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "titleAm": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "descriptionEn": { "type": "string", "minLength": 10, "maxLength": 400 },
+        "descriptionAm": { "type": "string", "minLength": 10, "maxLength": 500 },
+        "sortOrder": { "type": "number" },
+        "active": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["slug", "group", "titleEn", "titleAm", "descriptionEn", "descriptionAm", "sortOrder", "active", "updatedAt"]
+    },
+    "ContactInquiry": {
+      "title": "Contact Inquiry",
+      "description": "Employer hire request or general inquiry visible only to administrators.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "inquiryType": { "type": "string", "enum": ["hire", "contact", "service", "training"] },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 7, "maxLength": 30 },
+        "email": { "type": "string", "minLength": 0, "maxLength": 200 },
+        "serviceCategory": { "type": "string", "minLength": 0, "maxLength": 100 },
+        "employmentPreference": { "type": "string", "enum": ["maraki_managed", "independent", "either"] },
+        "location": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "message": { "type": "string", "minLength": 10, "maxLength": 1500 },
+        "status": { "type": "string", "enum": ["new", "in_progress", "resolved"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["inquiryType", "fullName", "phone", "employmentPreference", "message", "status", "createdAt", "updatedAt"]
+    },
+    "VerificationRecord": {
+      "title": "Verification Record",
+      "description": "Admin-only audit record for worker identity and background verification steps.",
+      "type": "object",
+      "properties": {
+        "workerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "checkType": { "type": "string", "enum": ["identity", "reference", "address", "training", "security_clearance"] },
+        "status": { "type": "string", "enum": ["pending", "verified", "rejected"] },
+        "verifiedByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "notes": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workerId", "checkType", "status", "verifiedByUid", "createdAt", "updatedAt"]
+    },
+    "SiteContent": {
+      "title": "Site Content",
+      "description": "Admin-managed bilingual content block.",
+      "type": "object",
+      "properties": {
+        "key": { "type": "string", "minLength": 2, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "valueEn": { "type": "string", "minLength": 0, "maxLength": 1500 },
+        "valueAm": { "type": "string", "minLength": 0, "maxLength": 1500 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["key", "valueEn", "valueAm", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminUid}": { "schema": { "$ref": "#/entities/AdminMember" }, "description": "Admin membership records." },
+    "/users/{userId}": { "schema": { "$ref": "#/entities/UserAccount" }, "description": "User accounts." },
+    "/employerProfiles/{userId}": { "schema": { "$ref": "#/entities/EmployerProfile" }, "description": "Private employer household profiles." },
+    "/workerProfiles/{workerId}": { "schema": { "$ref": "#/entities/WorkerProfilePrivate" }, "description": "Private worker profile submissions." },
+    "/workerAvailability/{workerId}": { "schema": { "$ref": "#/entities/WorkerAvailability" }, "description": "Worker schedule availability." },
+    "/publicWorkers/{workerId}": { "schema": { "$ref": "#/entities/PublicWorker" }, "description": "Sanitized approved public worker listings." },
+    "/workerFavorites/{favoriteId}": { "schema": { "$ref": "#/entities/WorkerFavorite" }, "description": "Employer-saved favorite workers." },
+    "/hiringRequests/{requestId}": { "schema": { "$ref": "#/entities/HiringRequest" }, "description": "Private hiring requests." },
+    "/interviews/{interviewId}": { "schema": { "$ref": "#/entities/InterviewSchedule" }, "description": "Private interview invitations." },
+    "/conversations/{conversationId}": { "schema": { "$ref": "#/entities/Conversation" }, "description": "Private 1-to-1 conversations." },
+    "/conversations/{conversationId}/messages/{messageId}": { "schema": { "$ref": "#/entities/ConversationMessage" }, "description": "Messages inside private conversation." },
+    "/notifications/{notificationId}": { "schema": { "$ref": "#/entities/NotificationItem" }, "description": "User notification center entries." },
+    "/profileReports/{reportId}": { "schema": { "$ref": "#/entities/ProfileReport" }, "description": "Admin-managed profile reports and complaints." },
+    "/matchingResults/{matchId}": { "schema": { "$ref": "#/entities/MatchingResult" }, "description": "Rule-based matching run history." },
+    "/jobApplications/{applicationId}": { "schema": { "$ref": "#/entities/JobApplication" }, "description": "Private candidate job applications." },
+    "/serviceCategories/{categoryId}": { "schema": { "$ref": "#/entities/ServiceCategory" }, "description": "Bilingual service categories." },
+    "/contactInquiries/{inquiryId}": { "schema": { "$ref": "#/entities/ContactInquiry" }, "description": "Contact and hire inquiries." },
+    "/verificationRecords/{recordId}": { "schema": { "$ref": "#/entities/VerificationRecord" }, "description": "Admin verification audit records." },
+    "/siteContent/{contentId}": { "schema": { "$ref": "#/entities/SiteContent" }, "description": "Editable bilingual site content." },
+    "/paymentSettings/{docId}": { "description": "Admin-managed dual payment model activation switches and ETB fee/commission settings (docId: global)." },
+    "/financialAuditLogs/{logId}": { "description": "Immutable admin financial audit history recording actor, timestamp, previousValue, and newValue." },
+    "/paymentTransactions/{txId}": { "description": "ETB payment transactions keyed by idempotencyKey; never deletable; verified by admin/server." },
+    "/paymentAttempts/{attemptId}": { "description": "Immutable payment attempt and duplicate-blocked log entries." },
+    "/refundRecords/{refundId}": { "description": "Refund requests and admin resolution records linked to transactions." },
+    "/commissionRecords/{commId}": { "description": "Separate Maraki service fee and marketplace commission ledger." },
+    "/workerPayoutRecords/{payoutId}": { "description": "Worker disbursement tracking for Maraki-collected payments." },
+    "/contracts/{contractId}": { "description": "Digital employment and independent service agreements." },
+    "/contracts/{contractId}/history/{eventId}": { "description": "Immutable version and acceptance history for contracts." },
+    "/trainingCourses/{courseId}": { "description": "Public training course catalog managed by admins." },
+    "/courseEnrollments/{enrollId}": { "description": "User course enrollments and module progress." },
+    "/trainingCertificates/{certId}": { "description": "Admin-issued internal Maraki completion records (non-accredited)." },
+    "/reviews/{reviewId}": { "description": "Duplicate-proof verified engagement reviews and ratings." },
+    "/reviewReports/{reportId}": { "description": "User-submitted reports on inappropriate reviews for admin moderation." },
+    "/replacementRequests/{repId}": { "description": "Worker replacement requests distinguishing contractual vs optional marketplace matching." },
+    "/notificationPreferences/{userId}": { "description": "Per-user channel and event notification preferences." },
+    "/serviceLocations/{locId}": { "description": "Ethiopian geographic expansion hierarchy (Region/Zone/City/Sub-city/Woreda/Neighborhood). Publicly readable; admin writable. Only Addis Ababa starts active." },
+    "/automationSettings/{docId}": { "description": "Admin-managed independent Phase 4 automation feature switches (docId: global)." },
+    "/recruitmentPipelines/{pipelineId}": { "description": "11-stage recruitment workflow records with human-approval gates for contracts and payments." },
+    "/recruitmentPipelines/{pipelineId}/activity/{eventId}": { "description": "Immutable append-only activity log for recruitment pipeline transitions." },
+    "/marketingPosts/{postId}": { "description": "Social media draft, approved, scheduled, and published campaign records (FB/IG/TikTok/Telegram)." },
+    "/marketingTemplates/{tplId}": { "description": "Reusable EN/AM social media campaign templates." },
+    "/whatsappSettings/{docId}": { "description": "Non-secret WhatsApp Business integration metadata (docId: global). Secrets live strictly in server env vars." },
+    "/whatsappTemplates/{tplId}": { "description": "Approved-format EN/AM WhatsApp Business message templates." },
+    "/whatsappMessages/{msgId}": { "description": "Admin/staff WhatsApp conversation & honest demo-mode message log." },
+    "/crmRecords/{recordId}": { "description": "Admin/staff CRM employer, worker, and lead management records." },
+    "/supportTickets/{ticketId}": { "description": "Support tickets linked to CRM records with priority, status, and satisfaction rating." },
+    "/referralSettings/{docId}": { "description": "Admin-managed referral reward ETB configuration and limits (docId: global)." },
+    "/referralCodes/{codeId}": { "description": "Unique user referral codes linked to verified employers/workers." },
+    "/referralRecords/{refId}": { "description": "Referral tracking and fraud-prevented manual reward approval records." },
+    "/branches/{branchId}": { "description": "Physical/regional Maraki branches managed by Super Admin (zero fictional active branches seeded)." },
+    "/staffAssignments/{uid}": { "description": "RBAC staff role assignments (super_admin, branch_manager, recruitment_officer, finance_officer, customer_support) with optional branchId scoping." },
+    "/automationAuditLogs/{logId}": { "description": "Immutable append-only audit trail for Phase 4 automated and admin actions." }
+  }
+}
+

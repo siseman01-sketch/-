@@ -1,0 +1,12 @@
+{
+  "projectId": "seismic-analyzer-bdrm3",
+  "appId": "1:315134169192:web:1adc6b88d7d7a18c642bdd",
+  "apiKey": "AIzaSyDbIgeTTBrx4IInBdwr27MUt0cryzw88FM",
+  "authDomain": "seismic-analyzer-bdrm3.firebaseapp.com",
+  "firestoreDatabaseId": "ai-studio-a360a8a4-870f-4565-b2f2-c9fde628c74b",
+  "storageBucket": "seismic-analyzer-bdrm3.firebasestorage.app",
+  "messagingSenderId": "315134169192",
+  "measurementId": "",
+  "oAuthClientId": "315134169192-fjeo6nkg7o50sgrnqrat4sb77cospcfe.apps.googleusercontent.com",
+  "recaptchaSiteKey": ""
+}

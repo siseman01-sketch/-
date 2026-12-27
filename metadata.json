@@ -1,0 +1,6 @@
+{
+  "name": "Maraki Domestic & Security Services",
+  "description": "Trusted Ethiopian domestic staffing, residential security services, and verified worker marketplace connecting families with managed employees and independent professionals.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
